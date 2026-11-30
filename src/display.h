@@ -28,6 +28,8 @@ void display_bonus_turn(Player p, int boxes);
 void display_winner(const Board *b);
 void display_play_again(void);
 
+/* Big colourful title, shown above the menu (fancy mode only). */
+void display_start_screen(void);
 void display_menu(void);
 void display_bad_choice(void);
 void display_bot_thinking(void);

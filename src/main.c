@@ -22,7 +22,7 @@ static void print_usage(const char *prog) {
 }
 
 static bool choose_mode(GameMode *mode) {
-  display_clear();
+  display_start_screen();
   for (;;) {
     display_menu();
     int choice;

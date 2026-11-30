@@ -18,6 +18,9 @@
 #define ANSI_GREEN "\033[1;32m"
 #define ANSI_YELLOW "\033[33m"
 #define ANSI_CLEAR "\033[2J\033[H"
+#define ANSI_BG_RED "\033[41m"
+#define ANSI_BG_YELLOW "\033[43m"
+#define ANSI_BG_CYAN "\033[46m"
 
 /* Size of one box in fancy mode: 5 characters wide, 2 lines tall. */
 #define FANCY_CELL_W 5
@@ -123,6 +126,91 @@ void display_title(void) {
   }
   put_colored(ANSI_BOLD, TITLE);
   printf("\n\n");
+}
+
+/* Start screen: big block letters, 5 rows each. '#' becomes a coloured block. */
+#define BIG_ROWS 5
+#define BIG_WIDTH 75
+#define MENU_WIDTH 30
+
+static const char *big_letter(char c, int row) {
+  static const char *const letters[][BIG_ROWS + 1] = {
+      {"A", ".###.", "#...#", "#####", "#...#", "#...#"},
+      {"B", "####.", "#...#", "####.", "#...#", "####."},
+      {"D", "####.", "#...#", "#...#", "#...#", "####."},
+      {"E", "#####", "#....", "####.", "#....", "#####"},
+      {"N", "#...#", "##..#", "#.#.#", "#..##", "#...#"},
+      {"O", ".###.", "#...#", "#...#", "#...#", ".###."},
+      {"S", ".####", "#....", ".###.", "....#", "####."},
+      {"T", "#####", "..#..", "..#..", "..#..", "..#.."},
+      {"X", "#...#", ".#.#.", "..#..", ".#.#.", "#...#"},
+  };
+  for (size_t i = 0; i < sizeof(letters) / sizeof(letters[0]); i++) {
+    if (letters[i][0][0] == c) {
+      return letters[i][row + 1];
+    }
+  }
+  return ".....";
+}
+
+static void put_big_word(const char *word, const char *color, int row, int scale) {
+  for (const char *c = word; *c != '\0'; c++) {
+    if (c != word) {
+      repeat(' ', scale);
+    }
+    const char *px = big_letter(*c, row);
+    while (*px != '\0') {
+      int n = 0;
+      while (px[n] == px[0]) {
+        n++;
+      }
+      if (px[0] == '#') {
+        fputs(color, stdout);
+        repeat(' ', n * scale);
+        fputs(ANSI_RESET, stdout);
+      } else {
+        repeat(' ', n * scale);
+      }
+      px += n;
+    }
+  }
+}
+
+void display_start_screen(void) {
+  if (!fancy_output) {
+    return;
+  }
+  int term_rows, term_cols;
+  terminal_size(&term_rows, &term_cols);
+  term_width = term_cols;
+  if (term_cols < BIG_WIDTH + 2) {
+    display_clear();
+    return;
+  }
+  /* Twice as big when the screen has room for it. */
+  int scale = (term_cols >= 2 * BIG_WIDTH + 2 && term_rows >= 2 * BIG_ROWS + 12) ? 2 : 1;
+  int height = BIG_ROWS * scale + 9;
+  int pad_y = (term_rows - height) / 2;
+  int pad_x = (term_cols - BIG_WIDTH * scale) / 2;
+
+  fputs(ANSI_CLEAR, stdout);
+  repeat('\n', pad_y > 0 ? pad_y : 0);
+  for (int line = 0; line < BIG_ROWS * scale; line++) {
+    int row = line / scale;
+    repeat(' ', pad_x);
+    put_big_word("DOTS", ANSI_BG_RED, row, scale);
+    repeat(' ', 3 * scale);
+    put_big_word("AND", ANSI_BG_YELLOW, row, scale);
+    repeat(' ', 3 * scale);
+    put_big_word("BOXES", ANSI_BG_CYAN, row, scale);
+    putchar('\n');
+  }
+  const char *byline = "By Malek Sakr & Jason Matta";
+  putchar('\n');
+  repeat(' ', (term_cols - (int)strlen(byline)) / 2);
+  put_colored(ANSI_BOLD, byline);
+  printf("\n\n\n");
+  left_pad = (term_cols - MENU_WIDTH) / 2;
 }
 
 void display_clear(void) {
