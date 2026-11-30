@@ -13,6 +13,9 @@
 void display_init(bool fancy, int rows, int cols);
 
 void display_set_bot_game(bool vs_bot);
+/* Online: your letter shows as "You", the other one as "Your opponent". */
+void display_set_online(Player me);
+void display_set_size(int rows, int cols);
 char display_player_char(Player p);
 
 void display_clear(void);
@@ -34,5 +37,9 @@ void display_menu(void);
 void display_bad_choice(void);
 void display_bot_thinking(void);
 void display_bot_move(Line line);
+
+void display_opponent_move(Player p, Line line);
+void display_ask_address(void);
+void display_message(const char *text);
 
 #endif

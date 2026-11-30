@@ -40,6 +40,7 @@ static int grid_cols = DEFAULT_COLS;
 static int left_pad = 0;
 static int term_width = FALLBACK_COLS;
 static bool bot_game = false;
+static Player online_me = PLAYER_NONE;
 
 void display_init(bool fancy, int rows, int cols) {
   fancy_output = fancy;
@@ -49,7 +50,20 @@ void display_init(bool fancy, int rows, int cols) {
   cell_h = fancy ? FANCY_CELL_H : 1;
 }
 
-void display_set_bot_game(bool vs_bot) { bot_game = vs_bot; }
+void display_set_bot_game(bool vs_bot) {
+  bot_game = vs_bot;
+  online_me = PLAYER_NONE;
+}
+
+void display_set_online(Player me) {
+  bot_game = false;
+  online_me = me;
+}
+
+void display_set_size(int rows, int cols) {
+  grid_rows = rows;
+  grid_cols = cols;
+}
 
 /* Layout: how big the board is and how much space to leave around it. */
 static int board_width(void) { return LABEL_W + 1 + grid_cols * (cell_w + 1); }
@@ -104,9 +118,15 @@ char display_player_char(Player p) {
   return (p == PLAYER_A) ? 'A' : 'B';
 }
 
+static bool is_you(Player p) {
+  return (bot_game && p == PLAYER_A) || (online_me != PLAYER_NONE && p == online_me);
+}
+
 static void put_name(Player p) {
   if (bot_game) {
     put_colored(player_color(p), (p == PLAYER_A) ? "You" : "The bot");
+  } else if (online_me != PLAYER_NONE) {
+    put_colored(player_color(p), (p == online_me) ? "You" : "Your opponent");
   } else {
     char s[2] = {display_player_char(p), '\0'};
     printf("Player ");
@@ -308,15 +328,25 @@ void display_board(const Board *b, const Line *last) {
 }
 
 /* Scores, prompts and messages. */
+static const char *score_note(Player p) {
+  if (is_you(p)) {
+    return " (you)";
+  }
+  if (bot_game) {
+    return " (bot)";
+  }
+  return (online_me != PLAYER_NONE) ? " (opponent)" : "";
+}
+
 void display_scores(const Board *b) {
   indent();
   printf("Player ");
   put_colored(ANSI_RED, "A");
-  printf(" score: %d%s\n", board_score(b, PLAYER_A), bot_game ? " (you)" : "");
+  printf(" score: %d%s\n", board_score(b, PLAYER_A), score_note(PLAYER_A));
   indent();
   printf("Player ");
   put_colored(ANSI_CYAN, "B");
-  printf(" score: %d%s\n", board_score(b, PLAYER_B), bot_game ? " (bot)" : "");
+  printf(" score: %d%s\n", board_score(b, PLAYER_B), score_note(PLAYER_B));
 }
 
 void display_separator(void) {
@@ -331,7 +361,7 @@ void display_separator(void) {
 
 void display_prompt(Player p) {
   indent();
-  if (bot_game) {
+  if (is_you(p)) {
     put_colored(player_color(p), "Your");
     printf(" turn");
   } else {
@@ -382,7 +412,7 @@ void display_bonus_turn(Player p, int boxes) {
   indent();
   put_name(p);
   printf(" completed %d box%s and %s again!\n", boxes, boxes == 1 ? "" : "es",
-         (bot_game && p == PLAYER_A) ? "play" : "plays");
+         is_you(p) ? "play" : "plays");
 }
 
 void display_play_again(void) {
@@ -396,7 +426,11 @@ void display_winner(const Board *b) {
   int bs = board_score(b, PLAYER_B);
   display_separator();
   indent();
-  if (a > bs) {
+  if (a != bs && online_me != PLAYER_NONE) {
+    Player winner = (a > bs) ? PLAYER_A : PLAYER_B;
+    put_colored(player_color(winner),
+                is_you(winner) ? "You win!" : "Your opponent wins!");
+  } else if (a > bs) {
     put_colored(ANSI_RED, bot_game ? "You win!" : "Player A wins!");
   } else if (bs > a) {
     put_colored(ANSI_CYAN, bot_game ? "The bot wins!" : "Player B wins!");
@@ -434,10 +468,29 @@ void display_bot_thinking(void) {
   }
 }
 
-void display_bot_move(Line line) {
+static void put_move(const char *color, const char *who, Line line) {
   int r2 = (line.orient == LINE_VERTICAL) ? line.r + 1 : line.r;
   int c2 = (line.orient == LINE_HORIZONTAL) ? line.c + 1 : line.c;
   indent();
-  put_colored(ANSI_CYAN, "The bot");
+  put_colored(color, who);
   printf(" played %d %d %d %d\n", line.r, line.c, r2, c2);
+}
+
+void display_bot_move(Line line) { put_move(ANSI_CYAN, "The bot", line); }
+
+/* Online game messages. */
+void display_opponent_move(Player p, Line line) {
+  put_move(player_color(p), "Your opponent", line);
+}
+
+void display_ask_address(void) {
+  indent();
+  printf("Server address (e.g. 192.168.1.20): ");
+  fflush(stdout);
+}
+
+void display_message(const char *text) {
+  indent();
+  printf("%s\n", text);
+  fflush(stdout);
 }

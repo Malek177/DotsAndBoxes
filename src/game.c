@@ -18,7 +18,7 @@ static Player other_player(Player p) {
 }
 
 /* Keeps asking until the player types a legal move. */
-static bool ask_for_move(const Board *b, Player current, Line *out) {
+bool game_ask_move(const Board *b, Player current, Line *out) {
   for (;;) {
     display_prompt(current);
     int r1, c1, r2, c2;
@@ -78,7 +78,7 @@ GameResult game_play(int rows, int cols, GameMode mode) {
       }
       bot_moved = true;
     } else {
-      if (!ask_for_move(board, current, &last)) {
+      if (!game_ask_move(board, current, &last)) {
         printf("\nInput closed - game aborted.\n");
         result = GAME_ABORTED;
         break;

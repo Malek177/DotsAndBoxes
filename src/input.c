@@ -124,3 +124,18 @@ InputStatus input_read_number(int *value) {
   *value = (int)v;
   return INPUT_OK;
 }
+
+InputStatus input_read_word(char *word, size_t size) {
+  char buf[LINE_MAX_LEN];
+  InputStatus status = read_line(buf, sizeof(buf));
+  if (status != INPUT_OK) {
+    return status;
+  }
+  char first[LINE_MAX_LEN];
+  char extra[2];
+  if (sscanf(buf, "%127s %1s", first, extra) != 1 || strlen(first) >= size) {
+    return INPUT_BAD_FORMAT;
+  }
+  strcpy(word, first);
+  return INPUT_OK;
+}
