@@ -18,7 +18,7 @@ OUTPUT = dotsandboxes
 PREFIX = /usr/local
 
 OBJECTS = src/main.o src/game.o src/board.o src/bot.o src/display.o src/input.o \
-          src/net.o src/server.o
+          src/net.o src/server.o src/online.o
 TEST_OBJECTS = tests/test_units.o src/board.o src/input.o
 BOT_TEST_OBJECTS = tests/test_bot.o src/board.o src/bot.o
 ARENA_OBJECTS = tests/bot_arena.o src/board.o src/bot.o
@@ -30,7 +30,7 @@ $(OUTPUT): $(OBJECTS)
 # Each object depends on its .c file and every header it includes, so
 # editing a header rebuilds exactly the files that use it.
 src/main.o: src/main.c src/board.h src/display.h src/game.h src/input.h \
-            src/net.h src/server.h
+            src/net.h src/online.h src/server.h
 	$(CC) $(CFLAGS) -c $< -o $@
 
 src/game.o: src/game.c src/game.h src/board.h src/bot.h src/display.h src/input.h
@@ -52,6 +52,10 @@ src/net.o: src/net.c src/net.h
 	$(CC) $(CFLAGS) -c $< -o $@
 
 src/server.o: src/server.c src/server.h src/board.h src/input.h src/net.h
+	$(CC) $(CFLAGS) -c $< -o $@
+
+src/online.o: src/online.c src/online.h src/board.h src/display.h src/game.h \
+              src/input.h src/net.h
 	$(CC) $(CFLAGS) -c $< -o $@
 
 tests/test_units.o: tests/test_units.c src/board.h src/input.h

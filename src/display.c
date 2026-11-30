@@ -448,13 +448,15 @@ void display_menu(void) {
   indent();
   printf("2) Play against the bot\n");
   indent();
-  printf("Choose 1 or 2: ");
+  printf("3) Play online (join a server)\n");
+  indent();
+  printf("Choose 1, 2 or 3: ");
   fflush(stdout);
 }
 
 void display_bad_choice(void) {
   indent();
-  put_colored(ANSI_RED, "Please type 1 or 2.");
+  put_colored(ANSI_RED, "Please type 1, 2 or 3.");
   printf("\n");
 }
 
