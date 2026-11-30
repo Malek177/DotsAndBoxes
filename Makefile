@@ -19,6 +19,7 @@ OBJECTS = src/main.o src/game.o src/board.o src/bot.o src/display.o src/input.o
 TEST_OBJECTS = tests/test_units.o src/board.o src/input.o
 BOT_TEST_OBJECTS = tests/test_bot.o src/board.o src/bot.o
 ARENA_OBJECTS = tests/bot_arena.o src/board.o src/bot.o
+NET_TEST_OBJECTS = tests/test_net.o src/net.o
 
 $(OUTPUT): $(OBJECTS)
 	$(CC) $(CFLAGS) -o $@ $^
@@ -43,6 +44,9 @@ src/display.o: src/display.c src/display.h src/board.h
 src/input.o: src/input.c src/input.h
 	$(CC) $(CFLAGS) -c $< -o $@
 
+src/net.o: src/net.c src/net.h
+	$(CC) $(CFLAGS) -c $< -o $@
+
 tests/test_units.o: tests/test_units.c src/board.h src/input.h
 	$(CC) $(CFLAGS) -Isrc -c $< -o $@
 
@@ -61,20 +65,29 @@ tests/bot_arena.o: tests/bot_arena.c src/board.h src/bot.h
 tests/bot_arena: $(ARENA_OBJECTS)
 	$(CC) $(CFLAGS) -o $@ $^
 
+tests/test_net.o: tests/test_net.c src/net.h
+	$(CC) $(CFLAGS) -Isrc -c $< -o $@
+
+tests/test_net: $(NET_TEST_OBJECTS)
+	$(CC) $(CFLAGS) -o $@ $^
+
 .PHONY: all test valgrind arena gdb install clean
 
 all: $(OUTPUT)
 
-test: $(OUTPUT) tests/test_units tests/test_bot
+test: $(OUTPUT) tests/test_units tests/test_bot tests/test_net
 	./tests/test_units
 	./tests/test_bot
+	./tests/test_net
 	sh tests/run_scripted.sh ./$(OUTPUT)
 
-valgrind: $(OUTPUT) tests/test_units tests/test_bot
+valgrind: $(OUTPUT) tests/test_units tests/test_bot tests/test_net
 	valgrind --leak-check=full --show-leak-kinds=all --error-exitcode=1 \
 		./tests/test_units
 	valgrind --leak-check=full --show-leak-kinds=all --error-exitcode=1 \
 		./tests/test_bot
+	valgrind --leak-check=full --show-leak-kinds=all --error-exitcode=1 \
+		./tests/test_net
 	for f in tests/scripts/*.in; do \
 		echo "== valgrind: $$f"; \
 		args=$$(cat $${f%.in}.args 2>/dev/null); \
@@ -93,4 +106,4 @@ install: $(OUTPUT)
 	install -m 755 $(OUTPUT) $(PREFIX)/bin/$(OUTPUT)
 
 clean:
-	@rm -f src/*.o tests/*.o tests/test_units tests/test_bot tests/bot_arena $(OUTPUT)
+	@rm -f src/*.o tests/*.o tests/test_units tests/test_bot tests/test_net tests/bot_arena $(OUTPUT)
