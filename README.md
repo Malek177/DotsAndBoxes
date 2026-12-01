@@ -7,18 +7,21 @@ A console version of Dots and Boxes in C, built to run on a text-only Linux VM
 |---|---|---|
 | 1 | Two players (A vs B), 4×5 board, Makefile, tests, GDB/Valgrind, VM auto-start | ✅ |
 | 2 | Hard-level bot (minimax + alpha-beta pruning) + complexity analysis | ✅ |
-| 3 (bonus) | Network play + multithreading | ⏳ |
+| 3 (bonus) | Network play on two machines (game server, one thread per player, mutex locks) | ✅ |
 
 ## Build and run
 
 ```sh
 make                 # builds ./dotsandboxes (warnings are errors)
-./dotsandboxes       # play: choose 1 (two players) or 2 (against the bot)
+./dotsandboxes       # play: 1 (two players), 2 (against the bot) or 3 (online)
 ./dotsandboxes --plain               # compact spec layout, no colours / clearing
 ./dotsandboxes --rows 2 --cols 3     # other board sizes (1..9)
 make test            # unit tests, bot tests + full scripted games
-make valgrind        # unit tests, bot tests and every scripted game under Valgrind
+make valgrind        # all tests and every game (network games too) under Valgrind
+make helgrind        # network games with the server under Helgrind (data races)
 make arena           # measure the bot: wins, time and search depth per move
+./dotsandboxes --server              # host online games (port 4444)
+./dotsandboxes --join 192.168.1.23   # play online on that server
 make gdb             # start the game in GDB
 ```
 
@@ -29,6 +32,11 @@ order. Completing a box claims it, and you play again. Most boxes wins.
 **Against the bot:** choose `2` at the menu. You are Player A and move first; the
 bot is Player B. After each of its moves the board is redrawn and the bot's move is
 printed (e.g. `The bot played 1 0 1 1`). How the bot works: [docs/BOT.md](docs/BOT.md).
+
+**Online, on two machines:** one machine runs `dotsandboxes --server` (its address is
+on the `inet` line of `ip addr show eth0`). Each player chooses `3` at the menu and
+types that address (or runs `dotsandboxes --join <address>`). The first player to join is A, the second is B.
+How it works, and how to connect two VirtualBox VMs: [docs/NETWORK.md](docs/NETWORK.md).
 
 ```
   0 1 2 3 4 5
@@ -45,6 +53,9 @@ Running on the VM: see [docs/VM_SETUP.md](docs/VM_SETUP.md).
 src/
   main.c       command-line options, game mode menu, "play again" loop
   game.c/.h    turn order, bonus turns, bot turns, end of game
+  net.c/.h     TCP sockets: connect, listen/accept, one text line per message
+  server.c/.h  game server: one thread per player, mutex-protected lobby, referee
+  online.c/.h  the player's side of an online game
   board.c/.h   board state + rules (NO input/output), copy + undo for the bot
   bot.c/.h     the hard bot: minimax with alpha-beta pruning
   display.c/.h everything printed to the screen (colours, board drawing)
@@ -52,15 +63,19 @@ src/
 tests/
   test_units.c       242 checks on the rules, copy/undo and the parser
   test_bot.c         bot tests, incl. comparing it with plain minimax
+  test_net.c         network line reading/sending over a socket pair
+  run_network.sh     real server + 4 players on 127.0.0.1, two games at once
   bot_arena.c        bot vs random and greedy players (make arena)
   run_scripted.sh    plays complete games from tests/scripts/*.in
   gdb_demo.gdb       GDB walkthrough used in the presentation
   gdb_bot.gdb        GDB: watch the bot's search depth by depth
+  gdb_server.gdb     GDB: the server's threads while a game starts
 scripts/
   install_autostart.sh   start the game on boot (Ubuntu systemd; also supports Alpine)
 docs/
   BOT.md           the bot's strategy and its complexity
-  DEBUGGING.md     our GDB/Valgrind strategy, with real session logs
+  DEBUGGING.md     our GDB/Valgrind/Helgrind strategy, with real session logs
+  NETWORK.md       network play: messages, threads and locks, VM networking
   VM_SETUP.md      Ubuntu VM setup, step by step, and problems we fixed
 .github/workflows/ci.yml   build + tests + Valgrind on every push
 ```
@@ -72,12 +87,15 @@ main ──► game ──► board
   │        ├────► bot ──► board
   │        ├────► display ──► board
   │        └────► input
+  ├────► online ──► net, board, display, game (to ask for a move)
+  ├────► server ──► net, board, input (to check moves), pthreads
   └────► display, input
 ```
 
 `board` depends on nothing else, which is why it can be unit-tested alone. The
 bot only uses `board` too: it never prints or reads anything, so it can be tested
-without the rest of the game.
+without the rest of the game. The server reuses the same `board` to referee online
+games, so the rules exist in exactly one place.
 
 ## Data structure
 
@@ -126,14 +144,21 @@ O(b^(d/2)), our budget O(N·E) per move, with measurements) are in
   game with invalid input mixed in), an aborted game, a full game against the bot on 2×2,
   and junk typed at the menu. Each game is saved with its known final
   score, and the tests check that the game ends with that score.
+* `tests/test_net.c`: a message split in two pieces, two messages arriving together,
+  the other side closing, sending to a closed socket.
+* `tests/run_network.sh`: a real server and four players on this machine, two games at
+  the same time: one played to the end, one where a player quits. Also joining with no
+  server running.
 * We checked that the tests can fail: breaking the bonus-turn rule makes 2 scripted
   games fail.
 
 ## Debugging
 
-See [docs/DEBUGGING.md](docs/DEBUGGING.md): our step-by-step routine, three debugging
-case studies (Valgrind out-of-bounds, Valgrind leak, GDB conditional breakpoint) with
-the real tool output in `docs/logs/`, and a GDB demo script.
+See [docs/DEBUGGING.md](docs/DEBUGGING.md): our step-by-step routine, six debugging
+case studies (Valgrind out-of-bounds, Valgrind leak, GDB conditional breakpoint,
+Valgrind uninitialised struct, Helgrind shared output buffer, Helgrind without locks)
+with the real tool output in `docs/logs/`, and GDB demo scripts for the game, the bot
+and the server's threads.
 
 ## Team
 
