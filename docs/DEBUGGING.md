@@ -13,6 +13,7 @@ Our time budget per bug: 0 min `-Wall -Werror` + Valgrind; 1–10 min informal;
 | 2. Unit tests | `./tests/test_units` | 177 checks on the rules and the input parser. |
 | 3. Full scripted games | `sh tests/run_scripted.sh` | Plays 4 complete games + 1 aborted game from files and checks each final score. |
 | 4. Valgrind on every game | `make valgrind` | Even when output looks right (see Case 1). |
+| 4b. Helgrind on the server (Sprint 3) | `make helgrind` | Finds data races between threads, which normal runs almost never show (see Case 5). |
 | 5. CI | GitHub Actions (`.github/workflows/ci.yml`) | Runs steps 1–4 on Ubuntu on every push. |
 
 Current status: `make valgrind` → **0 errors, 21 allocs / 21 frees, no leaks possible**.
@@ -125,6 +126,92 @@ bot stops at depth 5 instead of starting a search it would have to throw away.
 
 Log: [`logs/gdb_bot_session.txt`](logs/gdb_bot_session.txt)
 
+## Case 5 — Threads writing to the same output buffer (Helgrind)
+
+*Sprint 3, a real finding on the first version of the server.*
+
+- **Failure:** none visible. The network tests passed and the server log looked fine,
+  but we ran the server under Helgrind because it is our first program with threads.
+- **Experiment:** `SERVER_RUN="valgrind --tool=helgrind" sh tests/run_network.sh ./dotsandboxes`
+  ```
+  Possible data race during write of size 1 at 0x4A87040 by thread #1
+  Locks held: none
+     at printf (printf.c:33)
+     by server_run (server.c:186)
+  This conflicts with a previous write of size 1 by thread #2
+  Locks held: none
+     at printf (printf.c:33)
+     by handle_client (server.c:141)
+   Address 0x4a87040 is 0 bytes inside a block of size 4,096 alloc'd
+     by _IO_file_doallocate (filedoalloc.c:101)
+  ```
+- **Diagnosis:** the main thread ("player connected") and the player threads
+  ("waiting for an opponent", "[game 1] started") all `printf` to `stdout`. The 4,096-byte
+  block is the stdout buffer: one shared resource used by several threads with no lock
+  of ours. The C library has an internal lock, but Helgrind cannot see it, and relying on
+  it would still let `printf` and `fflush` from different threads interleave.
+- **Fix:** treat the terminal as shared data, like Lecture 25 says (a variable, file or
+  device). All server output goes through `server_log()`, which holds `log_lock` around
+  `fputs` + `fflush`.
+- **Confirm:** `make helgrind` → *Helgrind: no data races.* (run 4 times).
+
+Log: [`logs/case5_helgrind_stdout.txt`](logs/case5_helgrind_stdout.txt)
+
+## Case 6 — Why the lobby needs its lock (Helgrind experiment)
+
+*Experiment, not a bug in our code: we removed the locks on purpose, in a copy.*
+
+- **Question:** is `lobby_lock` really needed, given the tests pass?
+- **Experiment 1:** remove only `lobby_lock`, run Helgrind → **0 errors**. Surprising.
+  Hypothesis: `log_lock` creates an order. Thread 2 unlocks `log_lock` after logging
+  "waiting", and the main thread locks it to log the next connection before creating
+  thread 3, so Helgrind sees thread 2's write to `waiting` as *happening before* thread
+  3's read. With players connecting one by one, the missing lock is hidden.
+- **Experiment 2:** remove both locks → Helgrind reports the race straight away:
+  ```
+  Possible data race during read of size 8 at 0x114078 by thread #3
+     at handle_client (server.c:125)        if (waiting != NULL ...
+  This conflicts with a previous write of size 8 by thread #2
+  Possible data race during write of size 4 at 0x114080 by thread #5
+     at handle_client (server.c:135)        game_no = ++games_started;
+  ERROR SUMMARY: 292 errors from 12 contexts
+  ```
+  `0x114078` is `waiting` (a pointer, 8 bytes) and `0x114080` is `games_started` (an
+  `int`, 4 bytes). (Line numbers are from the copy without locks.)
+- **What goes wrong without the lock:** two players connect at the same moment. Both
+  threads read `waiting == NULL` before either writes it, both set `waiting = me`, and
+  one player is lost forever. Or two threads both take the same waiting player and start
+  two games with one socket. Like the `sum += i` example in Lecture 25, it only happens
+  when the timing is unlucky, so tests alone cannot prove it is safe.
+- **Conclusion:** keep `lobby_lock` even though another lock happens to hide the race
+  today. Code should be correct because of its own locks, not because of timing.
+
+Log: [`logs/case6_helgrind_without_locks.txt`](logs/case6_helgrind_without_locks.txt)
+
+## GDB demo: the server's threads
+
+`gdb -q -x tests/gdb_server.gdb ./dotsandboxes` starts the server inside GDB on a 1×1
+board; two players join on their own after 2 and 3 seconds. GDB stops when the game
+starts (`break run_game`):
+
+```
+[Thread ... exited]                      <- thread 2: first player, put itself in the lobby
+Thread 3 "dotsandboxes" hit Breakpoint 1, run_game (... game_no=1) at src/server.c:56
+  Id   Target Id                    Frame
+  1    Thread ... "dotsandboxes"    __futex_abstimed_wait_common64 ...   <- main: pthread_join
+* 3    Thread ... "dotsandboxes"    run_game (...) at src/server.c:56   <- the game thread
+$1 = (Client *) 0x0                     <- waiting: the lobby is empty again
+$2 = 1                                  <- games_started
+#0  run_game (...)
+#1  handle_client (arg=...) at src/server.c:148
+#2  start_thread (...)                  <- created by pthread_create
+```
+
+`info threads` lists every thread and `thread N` switches to one; `bt` shows that the
+game runs inside the second player's thread, started by `pthread_create`.
+
+Log: [`logs/gdb_server_session.txt`](logs/gdb_server_session.txt)
+
 ---
 
 ## Real bugs we hit during development
@@ -145,3 +232,13 @@ Log: [`logs/gdb_bot_session.txt`](logs/gdb_bot_session.txt)
 5. **Menu error message disappeared (Sprint 2).** In fancy mode, typing `x` at the menu
    showed "Please type 1 or 2." and the screen was cleared straight away. Fix: clear the
    screen once before the menu, not every time it is shown again.
+6. **The same buffer as input and output of `sscanf` (Sprint 3).** The first version of
+   `input_read_word` called `sscanf(buf, "%127s", buf)`. It worked in our runs, but
+   reading from and writing to the same array in one call is undefined behaviour in C.
+   Found while reviewing the code before committing. Fix: read into a separate array.
+7. **Network test hung (Sprint 3).** To test a player who leaves the lobby, we started a
+   player with empty input. It never left: a player only reads the keyboard on its turn,
+   so it waited in the lobby, got paired, and the third player waited forever. Fix to
+   the test: kill the first player with `timeout` while it waits. That player's game
+   then ends at its first turn (`read()` returns 0) and the other player is told
+   `Your opponent left the game.`

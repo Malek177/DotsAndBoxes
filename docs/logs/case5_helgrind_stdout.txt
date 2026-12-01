@@ -1,0 +1,332 @@
+Server listening on port 20892 (board 2x2). Waiting for players...
+player connected from 127.0.0.1
+player 127.0.0.1 is waiting for an opponent
+==895== ---Thread-Announcement------------------------------------------
+==895== 
+==895== Thread #1 is the program's root thread
+==895== 
+==895== ---Thread-Announcement------------------------------------------
+==895== 
+==895== Thread #2 was created
+==895==    at 0x499ACB3: clone (clone.S:76)
+==895==    by 0x499AE32: __clone_internal_fallback (clone-internal.c:64)
+==895==    by 0x499AE32: __clone_internal (clone-internal.c:109)
+==895==    by 0x490D62F: create_thread (pthread_create.c:297)
+==895==    by 0x490E284: pthread_create@@GLIBC_2.34 (pthread_create.c:836)
+==895==    by 0x4854975: ??? (in /usr/libexec/valgrind/vgpreload_helgrind-amd64-linux.so)
+==895==    by 0x10F88E: server_run (server.c:190)
+==895==    by 0x10AEA8: main (main.c:129)
+==895== 
+==895== ----------------------------------------------------------------
+==895== 
+==895== Possible data race during write of size 1 at 0x4A87040 by thread #1
+==895== Locks held: none
+==895==    at 0x485A523: memmove (in /usr/libexec/valgrind/vgpreload_helgrind-amd64-linux.so)
+==895==    by 0x48D1D87: memcpy (string_fortified.h:29)
+==895==    by 0x48D1D87: __printf_buffer_write (Xprintf_buffer_write.c:39)
+==895==    by 0x48DA10B: __printf_buffer (vfprintf-internal.c:653)
+==895==    by 0x48DC5A1: __vfprintf_internal (vfprintf-internal.c:1559)
+==895==    by 0x48D11B2: printf (printf.c:33)
+==895==    by 0x10F860: server_run (server.c:186)
+==895==    by 0x10AEA8: main (main.c:129)
+==895== 
+==895== This conflicts with a previous write of size 1 by thread #2
+==895== Locks held: none
+==895==    at 0x485A4F3: memmove (in /usr/libexec/valgrind/vgpreload_helgrind-amd64-linux.so)
+==895==    by 0x48D1D87: memcpy (string_fortified.h:29)
+==895==    by 0x48D1D87: __printf_buffer_write (Xprintf_buffer_write.c:39)
+==895==    by 0x48DA10B: __printf_buffer (vfprintf-internal.c:653)
+==895==    by 0x48DC5A1: __vfprintf_internal (vfprintf-internal.c:1559)
+==895==    by 0x48D11B2: printf (printf.c:33)
+==895==    by 0x10F6B0: handle_client (server.c:141)
+==895==    by 0x4854B7A: ??? (in /usr/libexec/valgrind/vgpreload_helgrind-amd64-linux.so)
+==895==    by 0x490DB83: start_thread (pthread_create.c:447)
+==895==  Address 0x4a87040 is 0 bytes inside a block of size 4,096 alloc'd
+==895==    at 0x48488A8: malloc (in /usr/libexec/valgrind/vgpreload_helgrind-amd64-linux.so)
+==895==    by 0x48F6294: _IO_file_doallocate (filedoalloc.c:101)
+==895==    by 0x4906603: _IO_doallocbuf (genops.c:347)
+==895==    by 0x490406F: _IO_file_overflow@@GLIBC_2.2.5 (fileops.c:745)
+==895==    by 0x4904B8E: _IO_new_file_xsputn (fileops.c:1244)
+==895==    by 0x4904B8E: _IO_file_xsputn@@GLIBC_2.2.5 (fileops.c:1197)
+==895==    by 0x48D1CC8: __printf_buffer_flush_to_file (printf_buffer_to_file.c:59)
+==895==    by 0x48D1CC8: __printf_buffer_to_file_done (printf_buffer_to_file.c:120)
+==895==    by 0x48DC742: __vfprintf_internal (vfprintf-internal.c:1545)
+==895==    by 0x48D11B2: printf (printf.c:33)
+==895==    by 0x10F78C: server_run (server.c:159)
+==895==    by 0x10AEA8: main (main.c:129)
+==895==  Block was alloc'd by thread #1
+==895== 
+==895== ----------------------------------------------------------------
+==895== 
+==895== Possible data race during write of size 1 at 0x4A87056 by thread #1
+==895== Locks held: none
+==895==    at 0x485A4F3: memmove (in /usr/libexec/valgrind/vgpreload_helgrind-amd64-linux.so)
+==895==    by 0x48D1D87: memcpy (string_fortified.h:29)
+==895==    by 0x48D1D87: __printf_buffer_write (Xprintf_buffer_write.c:39)
+==895==    by 0x48DA51B: __printf_buffer (vfprintf-process-arg.c:501)
+==895==    by 0x48DC5A1: __vfprintf_internal (vfprintf-internal.c:1559)
+==895==    by 0x48D11B2: printf (printf.c:33)
+==895==    by 0x10F860: server_run (server.c:186)
+==895==    by 0x10AEA8: main (main.c:129)
+==895== 
+==895== This conflicts with a previous write of size 1 by thread #2
+==895== Locks held: none
+==895==    at 0x485A523: memmove (in /usr/libexec/valgrind/vgpreload_helgrind-amd64-linux.so)
+==895==    by 0x48D1D87: memcpy (string_fortified.h:29)
+==895==    by 0x48D1D87: __printf_buffer_write (Xprintf_buffer_write.c:39)
+==895==    by 0x48DA483: __printf_buffer (vfprintf-internal.c:1028)
+==895==    by 0x48DC5A1: __vfprintf_internal (vfprintf-internal.c:1559)
+==895==    by 0x48D11B2: printf (printf.c:33)
+==895==    by 0x10F6B0: handle_client (server.c:141)
+==895==    by 0x4854B7A: ??? (in /usr/libexec/valgrind/vgpreload_helgrind-amd64-linux.so)
+==895==    by 0x490DB83: start_thread (pthread_create.c:447)
+==895==  Address 0x4a87056 is 22 bytes inside a block of size 4,096 alloc'd
+==895==    at 0x48488A8: malloc (in /usr/libexec/valgrind/vgpreload_helgrind-amd64-linux.so)
+==895==    by 0x48F6294: _IO_file_doallocate (filedoalloc.c:101)
+==895==    by 0x4906603: _IO_doallocbuf (genops.c:347)
+==895==    by 0x490406F: _IO_file_overflow@@GLIBC_2.2.5 (fileops.c:745)
+==895==    by 0x4904B8E: _IO_new_file_xsputn (fileops.c:1244)
+==895==    by 0x4904B8E: _IO_file_xsputn@@GLIBC_2.2.5 (fileops.c:1197)
+==895==    by 0x48D1CC8: __printf_buffer_flush_to_file (printf_buffer_to_file.c:59)
+==895==    by 0x48D1CC8: __printf_buffer_to_file_done (printf_buffer_to_file.c:120)
+==895==    by 0x48DC742: __vfprintf_internal (vfprintf-internal.c:1545)
+==895==    by 0x48D11B2: printf (printf.c:33)
+==895==    by 0x10F78C: server_run (server.c:159)
+==895==    by 0x10AEA8: main (main.c:129)
+==895==  Block was alloc'd by thread #1
+==895== 
+==895== ----------------------------------------------------------------
+==895== 
+==895== Possible data race during write of size 1 at 0x4A8705E by thread #1
+==895== Locks held: none
+==895==    at 0x485A523: memmove (in /usr/libexec/valgrind/vgpreload_helgrind-amd64-linux.so)
+==895==    by 0x48D1D87: memcpy (string_fortified.h:29)
+==895==    by 0x48D1D87: __printf_buffer_write (Xprintf_buffer_write.c:39)
+==895==    by 0x48DA51B: __printf_buffer (vfprintf-process-arg.c:501)
+==895==    by 0x48DC5A1: __vfprintf_internal (vfprintf-internal.c:1559)
+==895==    by 0x48D11B2: printf (printf.c:33)
+==895==    by 0x10F860: server_run (server.c:186)
+==895==    by 0x10AEA8: main (main.c:129)
+==895== 
+==895== This conflicts with a previous write of size 1 by thread #2
+==895== Locks held: none
+==895==    at 0x485A523: memmove (in /usr/libexec/valgrind/vgpreload_helgrind-amd64-linux.so)
+==895==    by 0x48D1D87: memcpy (string_fortified.h:29)
+==895==    by 0x48D1D87: __printf_buffer_write (Xprintf_buffer_write.c:39)
+==895==    by 0x48DA483: __printf_buffer (vfprintf-internal.c:1028)
+==895==    by 0x48DC5A1: __vfprintf_internal (vfprintf-internal.c:1559)
+==895==    by 0x48D11B2: printf (printf.c:33)
+==895==    by 0x10F6B0: handle_client (server.c:141)
+==895==    by 0x4854B7A: ??? (in /usr/libexec/valgrind/vgpreload_helgrind-amd64-linux.so)
+==895==    by 0x490DB83: start_thread (pthread_create.c:447)
+==895==  Address 0x4a8705e is 30 bytes inside a block of size 4,096 alloc'd
+==895==    at 0x48488A8: malloc (in /usr/libexec/valgrind/vgpreload_helgrind-amd64-linux.so)
+==895==    by 0x48F6294: _IO_file_doallocate (filedoalloc.c:101)
+==895==    by 0x4906603: _IO_doallocbuf (genops.c:347)
+==895==    by 0x490406F: _IO_file_overflow@@GLIBC_2.2.5 (fileops.c:745)
+==895==    by 0x4904B8E: _IO_new_file_xsputn (fileops.c:1244)
+==895==    by 0x4904B8E: _IO_file_xsputn@@GLIBC_2.2.5 (fileops.c:1197)
+==895==    by 0x48D1CC8: __printf_buffer_flush_to_file (printf_buffer_to_file.c:59)
+==895==    by 0x48D1CC8: __printf_buffer_to_file_done (printf_buffer_to_file.c:120)
+==895==    by 0x48DC742: __vfprintf_internal (vfprintf-internal.c:1545)
+==895==    by 0x48D11B2: printf (printf.c:33)
+==895==    by 0x10F78C: server_run (server.c:159)
+==895==    by 0x10AEA8: main (main.c:129)
+==895==  Block was alloc'd by thread #1
+==895== 
+==895== ----------------------------------------------------------------
+==895== 
+==895== Possible data race during write of size 1 at 0x4A8705F by thread #1
+==895== Locks held: none
+==895==    at 0x485A523: memmove (in /usr/libexec/valgrind/vgpreload_helgrind-amd64-linux.so)
+==895==    by 0x48D1D87: memcpy (string_fortified.h:29)
+==895==    by 0x48D1D87: __printf_buffer_write (Xprintf_buffer_write.c:39)
+==895==    by 0x48DA483: __printf_buffer (vfprintf-internal.c:1028)
+==895==    by 0x48DC5A1: __vfprintf_internal (vfprintf-internal.c:1559)
+==895==    by 0x48D11B2: printf (printf.c:33)
+==895==    by 0x10F860: server_run (server.c:186)
+==895==    by 0x10AEA8: main (main.c:129)
+==895== 
+==895== This conflicts with a previous write of size 1 by thread #2
+==895== Locks held: none
+==895==    at 0x485A523: memmove (in /usr/libexec/valgrind/vgpreload_helgrind-amd64-linux.so)
+==895==    by 0x48D1D87: memcpy (string_fortified.h:29)
+==895==    by 0x48D1D87: __printf_buffer_write (Xprintf_buffer_write.c:39)
+==895==    by 0x48DA483: __printf_buffer (vfprintf-internal.c:1028)
+==895==    by 0x48DC5A1: __vfprintf_internal (vfprintf-internal.c:1559)
+==895==    by 0x48D11B2: printf (printf.c:33)
+==895==    by 0x10F6B0: handle_client (server.c:141)
+==895==    by 0x4854B7A: ??? (in /usr/libexec/valgrind/vgpreload_helgrind-amd64-linux.so)
+==895==    by 0x490DB83: start_thread (pthread_create.c:447)
+==895==  Address 0x4a8705f is 31 bytes inside a block of size 4,096 alloc'd
+==895==    at 0x48488A8: malloc (in /usr/libexec/valgrind/vgpreload_helgrind-amd64-linux.so)
+==895==    by 0x48F6294: _IO_file_doallocate (filedoalloc.c:101)
+==895==    by 0x4906603: _IO_doallocbuf (genops.c:347)
+==895==    by 0x490406F: _IO_file_overflow@@GLIBC_2.2.5 (fileops.c:745)
+==895==    by 0x4904B8E: _IO_new_file_xsputn (fileops.c:1244)
+==895==    by 0x4904B8E: _IO_file_xsputn@@GLIBC_2.2.5 (fileops.c:1197)
+==895==    by 0x48D1CC8: __printf_buffer_flush_to_file (printf_buffer_to_file.c:59)
+==895==    by 0x48D1CC8: __printf_buffer_to_file_done (printf_buffer_to_file.c:120)
+==895==    by 0x48DC742: __vfprintf_internal (vfprintf-internal.c:1545)
+==895==    by 0x48D11B2: printf (printf.c:33)
+==895==    by 0x10F78C: server_run (server.c:159)
+==895==    by 0x10AEA8: main (main.c:129)
+==895==  Block was alloc'd by thread #1
+==895== 
+player connected from 127.0.0.1
+==895== ---Thread-Announcement------------------------------------------
+==895== 
+==895== Thread #3 was created
+==895==    at 0x499ACB3: clone (clone.S:76)
+==895==    by 0x499AE32: __clone_internal_fallback (clone-internal.c:64)
+==895==    by 0x499AE32: __clone_internal (clone-internal.c:109)
+==895==    by 0x490D62F: create_thread (pthread_create.c:297)
+==895==    by 0x490E284: pthread_create@@GLIBC_2.34 (pthread_create.c:836)
+==895==    by 0x4854975: ??? (in /usr/libexec/valgrind/vgpreload_helgrind-amd64-linux.so)
+==895==    by 0x10F88E: server_run (server.c:190)
+==895==    by 0x10AEA8: main (main.c:129)
+==895== 
+==895== ----------------------------------------------------------------
+==895== 
+==895== Possible data race during write of size 1 at 0x4A87040 by thread #3
+==895== Locks held: none
+==895==    at 0x485A4F3: memmove (in /usr/libexec/valgrind/vgpreload_helgrind-amd64-linux.so)
+==895==    by 0x48D1D87: memcpy (string_fortified.h:29)
+==895==    by 0x48D1D87: __printf_buffer_write (Xprintf_buffer_write.c:39)
+==895==    by 0x48DA10B: __printf_buffer (vfprintf-internal.c:653)
+==895==    by 0x48DC5A1: __vfprintf_internal (vfprintf-internal.c:1559)
+==895==    by 0x48D11B2: printf (printf.c:33)
+==895==    by 0x10F174: run_game (server.c:62)
+==895==    by 0x10F6F8: handle_client (server.c:146)
+==895==    by 0x4854B7A: ??? (in /usr/libexec/valgrind/vgpreload_helgrind-amd64-linux.so)
+==895==    by 0x490DB83: start_thread (pthread_create.c:447)
+==895==    by 0x499ACC3: clone (clone.S:100)
+==895== 
+==895== This conflicts with a previous write of size 1 by thread #1
+==895== Locks held: none
+==895==    at 0x485A523: memmove (in /usr/libexec/valgrind/vgpreload_helgrind-amd64-linux.so)
+==895==    by 0x48D1D87: memcpy (string_fortified.h:29)
+==895==    by 0x48D1D87: __printf_buffer_write (Xprintf_buffer_write.c:39)
+==895==    by 0x48DA10B: __printf_buffer (vfprintf-internal.c:653)
+==895==    by 0x48DC5A1: __vfprintf_internal (vfprintf-internal.c:1559)
+==895==    by 0x48D11B2: printf (printf.c:33)
+==895==    by 0x10F860: server_run (server.c:186)
+==895==    by 0x10AEA8: main (main.c:129)
+==895==  Address 0x4a87040 is 0 bytes inside a block of size 4,096 alloc'd
+==895==    at 0x48488A8: malloc (in /usr/libexec/valgrind/vgpreload_helgrind-amd64-linux.so)
+==895==    by 0x48F6294: _IO_file_doallocate (filedoalloc.c:101)
+==895==    by 0x4906603: _IO_doallocbuf (genops.c:347)
+==895==    by 0x490406F: _IO_file_overflow@@GLIBC_2.2.5 (fileops.c:745)
+==895==    by 0x4904B8E: _IO_new_file_xsputn (fileops.c:1244)
+==895==    by 0x4904B8E: _IO_file_xsputn@@GLIBC_2.2.5 (fileops.c:1197)
+==895==    by 0x48D1CC8: __printf_buffer_flush_to_file (printf_buffer_to_file.c:59)
+==895==    by 0x48D1CC8: __printf_buffer_to_file_done (printf_buffer_to_file.c:120)
+==895==    by 0x48DC742: __vfprintf_internal (vfprintf-internal.c:1545)
+==895==    by 0x48D11B2: printf (printf.c:33)
+==895==    by 0x10F78C: server_run (server.c:159)
+==895==    by 0x10AEA8: main (main.c:129)
+==895==  Block was alloc'd by thread #1
+==895== 
+==895== ----------------------------------------------------------------
+==895== 
+==895== Possible data race during write of size 1 at 0x4A87046 by thread #3
+==895== Locks held: none
+==895==    at 0x485A523: memmove (in /usr/libexec/valgrind/vgpreload_helgrind-amd64-linux.so)
+==895==    by 0x48D1D87: memcpy (string_fortified.h:29)
+==895==    by 0x48D1D87: __printf_buffer_write (Xprintf_buffer_write.c:39)
+==895==    by 0x48DB5CD: __printf_buffer (vfprintf-process-arg.c:240)
+==895==    by 0x48DC5A1: __vfprintf_internal (vfprintf-internal.c:1559)
+==895==    by 0x48D11B2: printf (printf.c:33)
+==895==    by 0x10F174: run_game (server.c:62)
+==895==    by 0x10F6F8: handle_client (server.c:146)
+==895==    by 0x4854B7A: ??? (in /usr/libexec/valgrind/vgpreload_helgrind-amd64-linux.so)
+==895==    by 0x490DB83: start_thread (pthread_create.c:447)
+==895==    by 0x499ACC3: clone (clone.S:100)
+==895== 
+==895== This conflicts with a previous write of size 1 by thread #1
+==895== Locks held: none
+==895==    at 0x485A523: memmove (in /usr/libexec/valgrind/vgpreload_helgrind-amd64-linux.so)
+==895==    by 0x48D1D87: memcpy (string_fortified.h:29)
+==895==    by 0x48D1D87: __printf_buffer_write (Xprintf_buffer_write.c:39)
+==895==    by 0x48DA10B: __printf_buffer (vfprintf-internal.c:653)
+==895==    by 0x48DC5A1: __vfprintf_internal (vfprintf-internal.c:1559)
+==895==    by 0x48D11B2: printf (printf.c:33)
+==895==    by 0x10F860: server_run (server.c:186)
+==895==    by 0x10AEA8: main (main.c:129)
+==895==  Address 0x4a87046 is 6 bytes inside a block of size 4,096 alloc'd
+==895==    at 0x48488A8: malloc (in /usr/libexec/valgrind/vgpreload_helgrind-amd64-linux.so)
+==895==    by 0x48F6294: _IO_file_doallocate (filedoalloc.c:101)
+==895==    by 0x4906603: _IO_doallocbuf (genops.c:347)
+==895==    by 0x490406F: _IO_file_overflow@@GLIBC_2.2.5 (fileops.c:745)
+==895==    by 0x4904B8E: _IO_new_file_xsputn (fileops.c:1244)
+==895==    by 0x4904B8E: _IO_file_xsputn@@GLIBC_2.2.5 (fileops.c:1197)
+==895==    by 0x48D1CC8: __printf_buffer_flush_to_file (printf_buffer_to_file.c:59)
+==895==    by 0x48D1CC8: __printf_buffer_to_file_done (printf_buffer_to_file.c:120)
+==895==    by 0x48DC742: __vfprintf_internal (vfprintf-internal.c:1545)
+==895==    by 0x48D11B2: printf (printf.c:33)
+==895==    by 0x10F78C: server_run (server.c:159)
+==895==    by 0x10AEA8: main (main.c:129)
+==895==  Block was alloc'd by thread #1
+==895== 
+[game 1] started: 127.0.0.1 (A) vs 127.0.0.1 (B)
+player connected from 127.0.0.1
+player 127.0.0.1 is waiting for an opponent
+player connected from 127.0.0.1
+[game 2] started: 127.0.0.1 (A) vs 127.0.0.1 (B)
+[game 2] player A left
+==895== ---Thread-Announcement------------------------------------------
+==895== 
+==895== Thread #5 was created
+==895==    at 0x499ACB3: clone (clone.S:76)
+==895==    by 0x499AE32: __clone_internal_fallback (clone-internal.c:64)
+==895==    by 0x499AE32: __clone_internal (clone-internal.c:109)
+==895==    by 0x490D62F: create_thread (pthread_create.c:297)
+==895==    by 0x490E284: pthread_create@@GLIBC_2.34 (pthread_create.c:836)
+==895==    by 0x4854975: ??? (in /usr/libexec/valgrind/vgpreload_helgrind-amd64-linux.so)
+==895==    by 0x10F88E: server_run (server.c:190)
+==895==    by 0x10AEA8: main (main.c:129)
+==895== 
+==895== ----------------------------------------------------------------
+==895== 
+==895== Possible data race during write of size 1 at 0x4A87056 by thread #3
+==895== Locks held: none
+==895==    at 0x485A4F3: memmove (in /usr/libexec/valgrind/vgpreload_helgrind-amd64-linux.so)
+==895==    by 0x48D1D87: memcpy (string_fortified.h:29)
+==895==    by 0x48D1D87: __printf_buffer_write (Xprintf_buffer_write.c:39)
+==895==    by 0x48DA483: __printf_buffer (vfprintf-internal.c:1028)
+==895==    by 0x48DC5A1: __vfprintf_internal (vfprintf-internal.c:1559)
+==895==    by 0x48D11B2: printf (printf.c:33)
+==895==    by 0x10F55E: run_game (server.c:112)
+==895==    by 0x10F6F8: handle_client (server.c:146)
+==895==    by 0x4854B7A: ??? (in /usr/libexec/valgrind/vgpreload_helgrind-amd64-linux.so)
+==895==    by 0x490DB83: start_thread (pthread_create.c:447)
+==895==    by 0x499ACC3: clone (clone.S:100)
+==895== 
+==895== This conflicts with a previous write of size 1 by thread #5
+==895== Locks held: none
+==895==    at 0x485A4F3: memmove (in /usr/libexec/valgrind/vgpreload_helgrind-amd64-linux.so)
+==895==    by 0x48D1D87: memcpy (string_fortified.h:29)
+==895==    by 0x48D1D87: __printf_buffer_write (Xprintf_buffer_write.c:39)
+==895==    by 0x48DA51B: __printf_buffer (vfprintf-process-arg.c:501)
+==895==    by 0x48DC5A1: __vfprintf_internal (vfprintf-internal.c:1559)
+==895==    by 0x48D11B2: printf (printf.c:33)
+==895==    by 0x10F174: run_game (server.c:62)
+==895==    by 0x10F6F8: handle_client (server.c:146)
+==895==    by 0x4854B7A: ??? (in /usr/libexec/valgrind/vgpreload_helgrind-amd64-linux.so)
+==895==  Address 0x4a87056 is 22 bytes inside a block of size 4,096 alloc'd
+==895==    at 0x48488A8: malloc (in /usr/libexec/valgrind/vgpreload_helgrind-amd64-linux.so)
+==895==    by 0x48F6294: _IO_file_doallocate (filedoalloc.c:101)
+==895==    by 0x4906603: _IO_doallocbuf (genops.c:347)
+==895==    by 0x490406F: _IO_file_overflow@@GLIBC_2.2.5 (fileops.c:745)
+==895==    by 0x4904B8E: _IO_new_file_xsputn (fileops.c:1244)
+==895==    by 0x4904B8E: _IO_file_xsputn@@GLIBC_2.2.5 (fileops.c:1197)
+==895==    by 0x48D1CC8: __printf_buffer_flush_to_file (printf_buffer_to_file.c:59)
+==895==    by 0x48D1CC8: __printf_buffer_to_file_done (printf_buffer_to_file.c:120)
+==895==    by 0x48DC742: __vfprintf_internal (vfprintf-internal.c:1545)
+==895==    by 0x48D11B2: printf (printf.c:33)
+==895==    by 0x10F78C: server_run (server.c:159)
+==895==    by 0x10AEA8: main (main.c:129)
+==895==  Block was alloc'd by thread #1
+==895== 
+[game 1] finished: A 4 - 0 B
+Server stopped after 2 games.
