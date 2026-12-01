@@ -12,3 +12,4 @@ tests/test_net
 .vscode/
 .DS_Store
 vgcore.*
+*.zip
