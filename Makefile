@@ -3,6 +3,7 @@
 #   make            build the game  -> ./dotsandboxes
 #   make test       build + run unit tests, bot tests and scripted games
 #   make valgrind   run full scripted games under Valgrind (must be clean)
+#   make helgrind   run the network games with the server under Helgrind
 #   make arena      measure the bot: wins, time and depth per move
 #   make gdb        start the game inside GDB
 #   make install    copy the game to /usr/local/bin (used on the VM)
@@ -82,7 +83,7 @@ tests/test_net.o: tests/test_net.c src/net.h
 tests/test_net: $(NET_TEST_OBJECTS)
 	$(CC) $(CFLAGS) -o $@ $^
 
-.PHONY: all test valgrind arena gdb install clean
+.PHONY: all test valgrind helgrind arena gdb install clean
 
 all: $(OUTPUT)
 
@@ -91,6 +92,7 @@ test: $(OUTPUT) tests/test_units tests/test_bot tests/test_net
 	./tests/test_bot
 	./tests/test_net
 	sh tests/run_scripted.sh ./$(OUTPUT)
+	sh tests/run_network.sh ./$(OUTPUT)
 
 valgrind: $(OUTPUT) tests/test_units tests/test_bot tests/test_net
 	valgrind --leak-check=full --show-leak-kinds=all --error-exitcode=1 \
@@ -105,7 +107,13 @@ valgrind: $(OUTPUT) tests/test_units tests/test_bot tests/test_net
 		valgrind --leak-check=full --show-leak-kinds=all --error-exitcode=1 \
 			-q ./$(OUTPUT) --plain $$args < $$f > /dev/null || exit 1; \
 	done
+	RUN="valgrind -q --leak-check=full --show-leak-kinds=all --errors-for-leak-kinds=all" \
+		sh tests/run_network.sh ./$(OUTPUT)
 	@echo "Valgrind: no errors, no leaks."
+
+helgrind: $(OUTPUT)
+	SERVER_RUN="valgrind -q --tool=helgrind" sh tests/run_network.sh ./$(OUTPUT)
+	@echo "Helgrind: no data races."
 
 arena: tests/bot_arena
 	./tests/bot_arena
